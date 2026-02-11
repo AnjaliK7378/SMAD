@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Traveler | Synchronized</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root { --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+        body { background-color: #f3f4f6; font-family: 'Inter', sans-serif; padding-bottom: 80px; }
+        
+        /* Modern Card Styling */
+        .glass-card { 
+            background: white; 
+            border-radius: 24px; 
+            border: 1px solid rgba(255,255,255,0.3); 
+            box-shadow: 0 10px 30px -5px rgba(0,0,0,0.05);
+        }
+        
+        .hero-card { 
+            background: var(--primary-gradient); 
+            color: white; 
+            border-radius: 24px; 
+            padding: 30px; 
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* The Self-Healing Notification */
+        #disruptionBanner {
+            display: none;
+            background: #fff1f2;
+            border-left: 5px solid #f43f5e;
+            color: #9f1239;
+            border-radius: 12px;
+        }
+
+        .nav-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid #e5e7eb;
+            display: flex; justify-content: space-around; padding: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h5 class="text-muted mb-0">Good Morning,</h5>
+        <h3 id="userGreeting" class="fw-bold">Smart Traveler</h3>
+        </div>
+        <img src="https://ui-avatars.com/api/?name=ST&background=6366f1&color=fff" class="rounded-circle shadow-sm" width="50">
+    </div>
+
+    <div id="disruptionBanner" class="p-3 mb-4 animate__animated">
+        <div class="d-flex align-items-center">
+            <div class="me-3 fs-3">🌧️</div>
+            <div class="flex-grow-1">
+                <h6 class="mb-0 fw-bold">Disruption Detected</h6>
+                <small>Heavy rain at <strong>Sunset Beach</strong>. Stay synchronized?</small>
+            </div>
+            <button class="btn btn-dark btn-sm rounded-pill px-3" onclick="triggerHeal()">RESOLVE</button>
+        </div>
+    </div>
+
+    <div class="hero-card mb-4 shadow-lg">
+        <div class="row align-items-center">
+            <div class="col-8">
+                <span class="badge bg-white bg-opacity-25 mb-2">LIVE TRACKING</span>
+                <h1 id="mainDest" class="display-6 fw-bold mb-1">Sunset Beach</h1>
+                <p class="mb-0 opacity-75"><i class="bi bi-geo-alt"></i> Pune, Maharashtra</p>
+            </div>
+            <div class="col-4 text-end">
+                <h2 class="mb-0 fw-bold">28°C</h2>
+                <small class="opacity-75">Cloudy</small>
+            </div>
+        </div>
+    </div>
+    
+    <div class="glass-card p-4 mb-4 animate__animated animate__fadeIn">
+    <h6 class="fw-bold mb-3"><i class="bi bi-search me-2"></i>Plan New Journey</h6>
+    <form id="bookingForm" onsubmit="processBooking(event)">
+        <div class="row g-2">
+            <div class="col-6">
+                <label class="small fw-bold">From</label>
+                <input type="text" id="source" class="form-control form-control-sm" placeholder="e.g. Pune" required>
+            </div>
+            <div class="col-6">
+                <label class="small fw-bold">To</label>
+                <input type="text" id="destination" class="form-control form-control-sm" placeholder="e.g. Goa" required>
+            </div>
+            <div class="col-12 mt-2">
+                <label class="small fw-bold">Date</label>
+                <input type="date" id="travelDate" class="form-control form-control-sm" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 mt-3 shadow-sm">Search & Book</button>
+        </div>
+    </form>
+    </div>
+    <div class="glass-card p-4">
+        <div class="d-flex align-items-center">
+            <div class="p-2 border rounded-4 bg-light me-4">
+                <img id="qrCode" src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=BEACH_PASS" width="100">
+            </div>
+            <div>
+                <h5 id="ticketLabel" class="fw-bold mb-1">Beach Access Pass</h5>
+                <p class="text-muted small mb-2">Valid until 6:00 PM</p>
+                <div class="d-flex align-items-center">
+                    <div class="spinner-grow spinner-grow-sm text-success me-2"></div>
+                    <span class="text-success fw-medium small">Synchronized</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="nav-bar">
+    <i class="bi bi-house-door-fill fs-4 text-primary"></i>
+    <i class="bi bi-compass fs-4 text-muted"></i>
+    <i class="bi bi-ticket-perforated fs-4 text-muted"></i>
+    <i class="bi bi-gear fs-4 text-muted"></i>
+</div>
+
+<script>
+    // Ensure we have a default if the backend data is empty
+    const userName = "{{ username|default:'Traveler' }}"; 
+    const userInterest = "{{ interest|default:'History' }}";
+    const userBudget = "{{ budget|default:'Moderate' }}";
+
+    // Update greeting immediately using server-side data
+    if (userName && userName !== "None") {
+        document.getElementById('userGreeting').innerText = userName;
+        // Sync profile icon with backend name
+        document.querySelector('img.rounded-circle').src = `https://ui-avatars.com/api/?name=${userName}&background=6366f1&color=fff`;
+    }
+
+    // 2. CONTEXT-AWARE REPOSITORY: Matches Functional Requirement 1
+    const alternatives = {
+        'History': { name: 'Chatrapati Shivaji Museum', icon: '🏛️' },
+        'Nature': { name: 'Empress Botanical Garden', icon: '🌿' },
+        'Shopping': { name: 'Phoenix Market City', icon: '🛍️' }
+    };
+
+    // 3. CONFLICT MONITOR: Simulating proactive adaptation (Objective 2)
+    setTimeout(() => {
+        const banner = document.getElementById('disruptionBanner');
+        if (banner) {
+            // Personalize the alert text to show the system "knows" the user
+            banner.querySelector('small').innerHTML = `Rain at <b>Sunset Beach</b>. Matching an indoor spot for your <b>${userInterest}</b> interest...`;
+            banner.style.display = 'block';
+            banner.classList.add('animate__fadeInDown');
+        }
+    }, 3000);
+
+    // 4. GLOBAL SYNCHRONIZATION: Matches Objective 4
+    function triggerHeal() {
+        // Find alternative based on DB interest
+        const smartChoice = alternatives[userInterest] || alternatives['History'];
+        const newDest = smartChoice.name;
+        
+        // Update UI, Ticket, and QR simultaneously (Global Sync)
+        document.getElementById('mainDest').innerText = newDest;
+        document.getElementById('ticketLabel').innerText = newDest + " Entry";
+        document.getElementById('qrCode').src = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${newDest}_SYNC`;
+        
+        // UI Clean up
+        const banner = document.getElementById('disruptionBanner');
+        banner.classList.replace('animate__fadeInDown', 'animate__fadeOutUp');
+        setTimeout(() => { banner.style.display = 'none'; }, 500);
+        
+        alert(`System Synchronized! Since you prefer ${userInterest}, we have updated your itinerary to ${newDest}.`);
+    }
+
+    function processBooking(event) {
+    event.preventDefault();
+    
+    const src = document.getElementById('source').value;
+    const dest = document.getElementById('destination').value;
+    const date = document.getElementById('travelDate').value;
+
+    // 1. Show Processing State (Non-Functional Requirement: Feedback)
+    const btn = event.target.querySelector('button');
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm"></span> Processing Ticket...`;
+    btn.disabled = true;
+
+    setTimeout(() => {
+        // 2. Global Synchronization: Update the Dashboard Touchpoints
+        document.getElementById('mainDest').innerText = dest;
+        document.getElementById('ticketLabel').innerText = `${dest} Travel Pass`;
+        
+        // Update QR with specific booking data
+        const bookingInfo = `FROM_${src}_TO_${dest}_DATE_${date}`;
+        document.getElementById('qrCode').src = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${bookingInfo}`;
+
+        // Reset button
+        btn.innerHTML = "Search & Book";
+        btn.disabled = false;
+
+        alert(`Booking Confirmed! Your synchronized pass for ${dest} is ready.`);
+        startConflictMonitor(dest);
+    }, 2000);
+
+    function startConflictMonitor(currentDest) {
+    setTimeout(() => {
+        const banner = document.getElementById('disruptionBanner');
+        if (banner) {
+            banner.querySelector('small').innerHTML = `Rain at <b>${currentDest}</b>. Matching an indoor spot for your <b>${userInterest}</b> interest...`;
+            banner.style.display = 'block';
+            banner.classList.add('animate__fadeInDown');
+        }
+    }, 4000); // Detects rain 4 seconds after booking
+}
+</script>
+</body>
+</html>

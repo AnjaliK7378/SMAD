@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Smart Traveler</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root { --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+        body { background: var(--primary-gradient); height: 100vh; display: flex; align-items: center; font-family: 'Inter', sans-serif; }
+        .auth-card { background: white; border-radius: 28px; padding: 40px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); width: 100%; max-width: 450px; }
+        .form-control { border-radius: 12px; padding: 12px; border: 1px solid #e5e7eb; }
+        .btn-primary { background: var(--primary-gradient); border: none; border-radius: 12px; padding: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container d-flex justify-content-center">
+    <div class="auth-card animate__animated animate__fadeInUp">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">Create Account</h2>
+            <p class="text-muted">Start your synchronized journey</p>
+        </div>
+        <form method="POST" action="{% url 'register' %}">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label class="form-label small fw-bold">Full Name</label>
+        <input type="text" name="username" class="form-control" placeholder="Enter your name" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label small fw-bold">Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+    </div>
+    
+    <div class="row mb-3">
+        <div class="col">
+            <label class="form-label small fw-bold">Budget Preference</label>
+            <select name="budget" class="form-select rounded-pill">
+                <option value="Economy">Economy</option>
+                <option value="Luxury">Luxury</option>
+            </select>
+        </div>
+        <div class="col">
+            <label class="form-label small fw-bold">Main Interest</label>
+            <select name="interest" class="form-select rounded-pill">
+                <option value="History">History</option>
+                <option value="Nature">Nature</option>
+                <option value="Shopping">Shopping</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <label class="form-label small fw-bold">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100 mb-3">Sign Up</button>
+</form>
+        
+    </div>
+</div>
+
+</body>
+</html>
